@@ -2,148 +2,279 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Areia Azul - Pré-Jogo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Areia Azul F.C.</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0d1117; color: #fff; padding: 16px 16px 96px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 20px; margin: 0; color: #42a5f5; }
-    .badge { background: #1565c0; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
-    .add-box { display: flex; gap: 8px; margin-bottom: 16px; }
-    input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #30363d; background: #161b22; color: #fff; font-size: 15px; }
-    button { border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .btn-add { background: #2e7d32; color: #fff; padding: 0 16px; font-size: 14px; }
-    .status { text-align: center; font-size: 13px; min-height: 20px; margin-bottom: 12px; color: #81c784; }
-    .status.erro { color: #ef5350; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .player {
-      background: #161b22; border: 2px solid #30363d; border-radius: 12px;
-      padding: 14px 10px; text-align: center; font-size: 15px; font-weight: 600;
-      user-select: none; transition: 0.15s;
-    }
-    .player.presente { background: #1565c0; border-color: #64b5f6; color: #fff; }
-    .footer {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0d1117;
-      padding: 12px 16px; border-top: 1px solid #21262d;
-    }
-    .btn-save { width: 100%; background: #1565c0; color: #fff; padding: 15px; font-size: 16px; border-radius: 12px; }
-    .btn-save:disabled { opacity: 0.5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0b111a; color: #f8fafc; min-height: 100vh; padding-bottom: 84px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+
+    /* Cabeçalho */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .badge { background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+
+    /* Abas */
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 11px; border: 1px solid #1e293b; border-radius: 10px; background: #131b26; color: #94a3b8; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; border-color: #2563eb; }
+
+    /* Formulário novo jogador */
+    .add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .add-row input { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #263244; background: #131b26; color: #fff; font-size: 14px; outline: none; }
+    .add-row input:focus { border-color: #38bdf8; }
+    .btn-add { padding: 0 18px; border: none; border-radius: 10px; background: #2e7d32; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .btn-add:active { opacity: 0.85; }
+
+    /* Status */
+    .status { text-align: center; font-size: 13px; margin: 10px 0; min-height: 18px; color: #94a3b8; }
+    .status.erro { color: #ef4444; }
+    .status.ok { color: #4ade80; }
+
+    /* Lista de Presença (Cards) */
+    .player-list { display: flex; flex-direction: column; gap: 8px; }
+    .player-card { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-radius: 12px; background: #131b26; border: 1px solid #1f2a3a; cursor: pointer; transition: 0.15s; user-select: none; }
+    .player-card.presente { background: #0f2942; border-color: #2563eb; }
+    .player-name { font-weight: 600; font-size: 15px; color: #e2e8f0; }
+    .player-check { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #64748b; }
+    .player-card.presente .player-check { background: #2563eb; color: #fff; }
+
+    /* Botão fixo inferior */
+    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11, 17, 26, 0.95); padding: 12px 16px; border-top: 1px solid #1e293b; }
+    .btn-save { width: 100%; max-width: 680px; display: block; margin: 0 auto; padding: 14px; border: none; border-radius: 12px; background: #1d4ed8; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Ranking */
+    .filtros { display: flex; gap: 6px; margin-bottom: 12px; }
+    .filtro-btn { flex: 1; padding: 8px; border: 1px solid #263244; border-radius: 8px; background: #131b26; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .filtro-btn.active { background: #1e293b; color: #fff; border-color: #38bdf8; }
+
+    .rank-card { background: #131b26; border: 1px solid #1f2a3a; border-radius: 12px; padding: 13px 14px; margin-bottom: 8px; cursor: pointer; }
+    .rank-top { display: flex; justify-content: space-between; align-items: center; }
+    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-pos { width: 28px; height: 28px; border-radius: 50%; background: #1e293b; color: #cbd5e1; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .rank-pos.top1 { background: #eab308; color: #0b111a; }
+    .rank-pos.top2 { background: #94a3b8; color: #0b111a; }
+    .rank-pos.top3 { background: #b45309; color: #fff; }
+    .rank-nome { font-weight: 700; color: #f8fafc; font-size: 15px; }
+    .rank-destaque { font-weight: 800; color: #38bdf8; font-size: 15px; }
+    .rank-detalhes { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1f2a3a; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .rank-card.open .rank-detalhes { display: grid; }
+    .stat-box span { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+    .stat-box strong { font-size: 14px; color: #e2e8f0; }
+
+    .btn-refresh { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #263244; border-radius: 10px; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>⚽ Areia Azul</h1>
-    <div class="badge" id="contador">0 presentes</div>
-  </header>
+  <div class="container">
+    <header>
+      <div class="brand">⚽ Areia Azul</div>
+      <div class="badge" id="contador-presentes">0 presentes</div>
+    </header>
 
-  <div class="add-box">
-    <input type="text" id="novoApelido" placeholder="Novo jogador (apelido)..." />
-    <button class="btn-add" onclick="cadastrarJogador()">+ ADD</button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="trocarAba('presenca', this)">📋 Presença</button>
+      <button class="tab-btn" onclick="trocarAba('ranking', this)">🏆 Ranking</button>
+    </div>
+
+    <!-- ABA PRESENÇA -->
+    <div id="aba-presenca">
+      <div class="add-row">
+        <input type="text" id="novo-jogador" placeholder="Novo jogador (apelido)..." />
+        <button class="btn-add" onclick="adicionarJogador()">+ ADD</button>
+      </div>
+      <div class="status" id="status-msg">Carregando elenco...</div>
+      <div class="player-list" id="lista-jogadores"></div>
+    </div>
+
+    <!-- ABA RANKING -->
+    <div id="aba-ranking" style="display:none;">
+      <div class="filtros">
+        <button class="filtro-btn active" onclick="ordenarRanking('gols', this)">⚽ Gols</button>
+        <button class="filtro-btn" onclick="ordenarRanking('vitorias', this)">🏆 Vitórias</button>
+        <button class="filtro-btn" onclick="ordenarRanking('minutos', this)">⏱ Minutos</button>
+      </div>
+      <button class="btn-refresh" onclick="carregarRanking()">🔄 Atualizar Ranking</button>
+      <div id="lista-ranking"></div>
+    </div>
   </div>
 
-  <div class="status" id="status">Carregando elenco...</div>
-  <div class="grid" id="listaJogadores"></div>
-
-  <div class="footer">
-    <button class="btn-save" id="btnSalvar" onclick="salvarPresenca()">💾 SALVAR PRESENÇA DE HOJE</button>
+  <div class="footer-bar" id="barra-salvar">
+    <button class="btn-save" id="btn-salvar" onclick="salvarPresenca()">💾 SALVAR PRESENÇA DE HOJE</button>
   </div>
 
   <script>
-    // 👇 COLOQUE AQUI SUA URL (/exec) E SUA CHAVE
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxhoPYlb-7JDmeGEQMIkjKG6BCXrBFyxcwJVNdTiYVdtBjKgkDti_ostZgK6UoE4KPjDg/exec";
+    // 👇 COLE AQUI A SUA URL (/exec) DO GOOGLE APPS SCRIPT
+    const WEB_APP_URL = "https://script.google.com/macros/library/d/1XEOeazueXXpV5Lz0A0ctNNipfGFh91T07jhQuoMj8lu3xY-8LaNXXNb6/5";
     const API_KEY = "AreiaAzul2027_x9K4mP2q";
 
     let elenco = [];
-    let selecionados = new Set();
+    let presentesSet = new Set();
+    let dadosRanking = [];
+    let criterioAtual = "gols";
 
-    function setStatus(msg, isErro = false) {
-      const el = document.getElementById("status");
+    function setStatus(msg, tipo = "") {
+      const el = document.getElementById("status-msg");
       el.textContent = msg;
-      el.className = isErro ? "status erro" : "status";
+      el.className = "status " + tipo;
     }
 
-    function renderizar() {
-      const container = document.getElementById("listaJogadores");
-      container.innerHTML = "";
-      elenco.forEach(j => {
-        const div = document.createElement("div");
-        div.className = "player" + (selecionados.has(j.id) ? " presente" : "");
-        div.textContent = j.apelido;
-        div.onclick = () => {
-          if (selecionados.has(j.id)) selecionados.delete(j.id);
-          else selecionados.add(j.id);
-          renderizar();
-        };
-        container.appendChild(div);
-      });
-      document.getElementById("contador").textContent = `${selecionados.size} presentes`;
+    function trocarAba(aba, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const isPresenca = aba === "presenca";
+      document.getElementById("aba-presenca").style.display = isPresenca ? "block" : "none";
+      document.getElementById("barra-salvar").style.display = isPresenca ? "block" : "none";
+      document.getElementById("aba-ranking").style.display = isPresenca ? "none" : "block";
+      if (!isPresenca && dadosRanking.length === 0) carregarRanking();
     }
 
     async function carregarElenco() {
+      setStatus("Carregando elenco...");
       try {
-        const res = await fetch(`${WEB_APP_URL}?key=${encodeURIComponent(API_KEY)}`);
+        const res = await fetch(`${WEB_APP_URL}?key=${API_KEY}`);
         const data = await res.json();
-        if (data.erro) throw new Error(data.erro);
-
+        if (data.erro) {
+          setStatus("Erro ao carregar: " + data.erro, "erro");
+          return;
+        }
         elenco = data.elenco_completo || [];
-        selecionados = new Set((data.presentes || []).map(p => p.id));
-        renderizar();
-        setStatus("Toque nos jogadores que vão jogar hoje");
+        presentesSet = new Set((data.presentes || []).map(p => p.id));
+        renderizarElenco();
+        setStatus("");
       } catch (e) {
-        setStatus("Erro ao carregar: " + e.message, true);
+        setStatus("Erro de conexão ao carregar elenco.", "erro");
       }
     }
 
-    async function cadastrarJogador() {
-      const input = document.getElementById("novoApelido");
+    function renderizarElenco() {
+      const container = document.getElementById("lista-jogadores");
+      document.getElementById("contador-presentes").textContent = `${presentesSet.size} presente${presentesSet.size === 1 ? "" : "s"}`;
+
+      if (!elenco.length) {
+        container.innerHTML = "<p style='text-align:center;color:#64748b;margin-top:20px;'>Nenhum jogador cadastrado ainda.</p>";
+        return;
+      }
+
+      container.innerHTML = elenco.map(j => {
+        const ativo = presentesSet.has(j.id);
+        return `
+          <div class="player-card ${ativo ? "presente" : ""}" onclick="togglePresenca('${j.id}')">
+            <span class="player-name">${j.apelido}</span>
+            <span class="player-check">${ativo ? "✓ PRESENTE" : "AUSENTE"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePresenca(id) {
+      if (presentesSet.has(id)) presentesSet.delete(id);
+      else presentesSet.add(id);
+      renderizarElenco();
+    }
+
+    async function adicionarJogador() {
+      const input = document.getElementById("novo-jogador");
       const apelido = input.value.trim();
       if (!apelido) return;
 
-      setStatus("Cadastrando " + apelido + "...");
-      try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ api_key: API_KEY, acao: "cadastrar_jogador", apelido })
-        });
-        const data = await res.json();
-        if (data.erro) throw new Error(data.erro);
-
-        elenco.push(data.jogador);
-        selecionados.add(data.jogador.id);
-        input.value = "";
-        renderizar();
-        setStatus(`${apelido} cadastrado e marcado como presente!`);
-      } catch (e) {
-        setStatus("Erro ao cadastrar: " + e.message, true);
-      }
+      const novoId = "J" + String(elenco.length + 1).padStart(2, "0") + "_" + Math.floor(Math.random() * 900 + 100);
+      elenco.push({ id: novoId, apelido });
+      presentesSet.add(novoId);
+      input.value = "";
+      renderizarElenco();
+      setStatus(`"${apelido}" adicionado! Clique em Salvar Presença.`, "ok");
     }
 
     async function salvarPresenca() {
-      const btn = document.getElementById("btnSalvar");
+      const btn = document.getElementById("btn-salvar");
       btn.disabled = true;
       setStatus("Salvando presença na planilha...");
 
-      const hoje = new Date();
-      const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
-      const presentes = elenco.filter(j => selecionados.has(j.id));
+      const presentesLista = elenco.filter(j => presentesSet.has(j.id));
 
       try {
-        const res = await fetch(WEB_APP_URL, {
+        await fetch(WEB_APP_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ api_key: API_KEY, acao: "salvar_presenca", data: dataHoje, presentes })
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api_key: API_KEY,
+            action: "salvar_presenca",
+            elenco: elenco,
+            presentes: presentesLista
+          })
         });
-        const data = await res.json();
-        if (data.erro) throw new Error(data.erro);
-
-        setStatus(`✅ ${data.total} presentes salvos! Já pode puxar no relógio.`);
+        setStatus("Presença salva com sucesso!", "ok");
       } catch (e) {
-        setStatus("Erro ao salvar: " + e.message, true);
+        setStatus("Erro ao salvar presença.", "erro");
       } finally {
         btn.disabled = false;
       }
+    }
+
+    async function carregarRanking() {
+      const el = document.getElementById("lista-ranking");
+      el.innerHTML = "<p style='text-align:center;color:#94a3b8;margin-top:16px;'>Carregando ranking...</p>";
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=ranking&key=${API_KEY}`);
+        const data = await res.json();
+        if (data.erro) {
+          el.innerHTML = `<p style='text-align:center;color:#ef4444;'>Erro: ${data.erro}</p>`;
+          return;
+        }
+        dadosRanking = data.ranking || [];
+        renderizarRanking();
+      } catch (e) {
+        el.innerHTML = "<p style='text-align:center;color:#ef4444;'>Erro ao carregar ranking.</p>";
+      }
+    }
+
+    function ordenarRanking(criterio, btn) {
+      criterioAtual = criterio;
+      document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderizarRanking();
+    }
+
+    function renderizarRanking() {
+      const el = document.getElementById("lista-ranking");
+      if (!dadosRanking.length) {
+        el.innerHTML = "<p style='text-align:center;color:#94a3b8;margin-top:16px;'>Nenhuma partida registrada ainda.</p>";
+        return;
+      }
+
+      const ordenado = [...dadosRanking].sort((a, b) => (b[criterioAtual] - a[criterioAtual]) || (b.gols - a.gols));
+
+      el.innerHTML = ordenado.map((j, idx) => {
+        const pos = idx + 1;
+        const classePos = pos <= 3 ? `top${pos}` : "";
+        const destaque = criterioAtual === "gols"
+          ? `${j.gols} gol${j.gols === 1 ? "" : "s"}`
+          : criterioAtual === "vitorias"
+            ? `${j.vitorias} vit.`
+            : `${j.minutos} min`;
+        const aproveitamento = j.jogos > 0 ? Math.round((j.vitorias / j.jogos) * 100) : 0;
+
+        return `
+          <div class="rank-card" onclick="this.classList.toggle('open')">
+            <div class="rank-top">
+              <div class="rank-left">
+                <div class="rank-pos ${classePos}">${pos}</div>
+                <div class="rank-nome">${j.apelido}</div>
+              </div>
+              <div class="rank-destaque">${destaque}</div>
+            </div>
+            <div class="rank-detalhes">
+              <div class="stat-box"><span>Jogos</span><strong>${j.jogos}</strong></div>
+              <div class="stat-box"><span>V / E / D</span><strong>${j.vitorias}/${j.empates}/${j.derrotas}</strong></div>
+              <div class="stat-box"><span>Aprov.</span><strong>${aproveitamento}%</strong></div>
+              <div class="stat-box"><span>Minutos</span><strong>${j.minutos}'</strong></div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     carregarElenco();
