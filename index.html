@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Areia Azul - Pré-Jogo</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0d1117; color: #fff; padding: 16px 16px 96px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 20px; margin: 0; color: #42a5f5; }
+    .badge { background: #1565c0; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .add-box { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #30363d; background: #161b22; color: #fff; font-size: 15px; }
+    button { border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-add { background: #2e7d32; color: #fff; padding: 0 16px; font-size: 14px; }
+    .status { text-align: center; font-size: 13px; min-height: 20px; margin-bottom: 12px; color: #81c784; }
+    .status.erro { color: #ef5350; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .player {
+      background: #161b22; border: 2px solid #30363d; border-radius: 12px;
+      padding: 14px 10px; text-align: center; font-size: 15px; font-weight: 600;
+      user-select: none; transition: 0.15s;
+    }
+    .player.presente { background: #1565c0; border-color: #64b5f6; color: #fff; }
+    .footer {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0d1117;
+      padding: 12px 16px; border-top: 1px solid #21262d;
+    }
+    .btn-save { width: 100%; background: #1565c0; color: #fff; padding: 15px; font-size: 16px; border-radius: 12px; }
+    .btn-save:disabled { opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚽ Areia Azul</h1>
+    <div class="badge" id="contador">0 presentes</div>
+  </header>
+
+  <div class="add-box">
+    <input type="text" id="novoApelido" placeholder="Novo jogador (apelido)..." />
+    <button class="btn-add" onclick="cadastrarJogador()">+ ADD</button>
+  </div>
+
+  <div class="status" id="status">Carregando elenco...</div>
+  <div class="grid" id="listaJogadores"></div>
+
+  <div class="footer">
+    <button class="btn-save" id="btnSalvar" onclick="salvarPresenca()">💾 SALVAR PRESENÇA DE HOJE</button>
+  </div>
+
+  <script>
+    // 👇 COLOQUE AQUI SUA URL (/exec) E SUA CHAVE
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTDmqYXPZeFIap91ckNwFZPEgKuM34ryHVMFB3WbWW-E2PxEwazzxgSYJ70s6yUBaN8Q/exec";
+    const API_KEY = "AreiaAzul2027_x9K4mP2q";
+
+    let elenco = [];
+    let selecionados = new Set();
+
+    function setStatus(msg, isErro = false) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = isErro ? "status erro" : "status";
+    }
+
+    function renderizar() {
+      const container = document.getElementById("listaJogadores");
+      container.innerHTML = "";
+      elenco.forEach(j => {
+        const div = document.createElement("div");
+        div.className = "player" + (selecionados.has(j.id) ? " presente" : "");
+        div.textContent = j.apelido;
+        div.onclick = () => {
+          if (selecionados.has(j.id)) selecionados.delete(j.id);
+          else selecionados.add(j.id);
+          renderizar();
+        };
+        container.appendChild(div);
+      });
+      document.getElementById("contador").textContent = `${selecionados.size} presentes`;
+    }
+
+    async function carregarElenco() {
+      try {
+        const res = await fetch(`${WEB_APP_URL}?key=${encodeURIComponent(API_KEY)}`);
+        const data = await res.json();
+        if (data.erro) throw new Error(data.erro);
+
+        elenco = data.elenco_completo || [];
+        selecionados = new Set((data.presentes || []).map(p => p.id));
+        renderizar();
+        setStatus("Toque nos jogadores que vão jogar hoje");
+      } catch (e) {
+        setStatus("Erro ao carregar: " + e.message, true);
+      }
+    }
+
+    async function cadastrarJogador() {
+      const input = document.getElementById("novoApelido");
+      const apelido = input.value.trim();
+      if (!apelido) return;
+
+      setStatus("Cadastrando " + apelido + "...");
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ api_key: API_KEY, acao: "cadastrar_jogador", apelido })
+        });
+        const data = await res.json();
+        if (data.erro) throw new Error(data.erro);
+
+        elenco.push(data.jogador);
+        selecionados.add(data.jogador.id);
+        input.value = "";
+        renderizar();
+        setStatus(`${apelido} cadastrado e marcado como presente!`);
+      } catch (e) {
+        setStatus("Erro ao cadastrar: " + e.message, true);
+      }
+    }
+
+    async function salvarPresenca() {
+      const btn = document.getElementById("btnSalvar");
+      btn.disabled = true;
+      setStatus("Salvando presença na planilha...");
+
+      const hoje = new Date();
+      const dataHoje = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+      const presentes = elenco.filter(j => selecionados.has(j.id));
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ api_key: API_KEY, acao: "salvar_presenca", data: dataHoje, presentes })
+        });
+        const data = await res.json();
+        if (data.erro) throw new Error(data.erro);
+
+        setStatus(`✅ ${data.total} presentes salvos! Já pode puxar no relógio.`);
+      } catch (e) {
+        setStatus("Erro ao salvar: " + e.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    carregarElenco();
+  </script>
+</body>
+</html>
