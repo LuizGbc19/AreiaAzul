@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Areia Azul F.C.</title>
+  <link rel="icon" type="image/jpeg" href="./LogoAreiaAzul.jpeg" />
+  <link rel="apple-touch-icon" href="./LogoAreiaAzul.jpeg" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0b111a; color: #f8fafc; min-height: 100vh; padding-bottom: 84px; }
     .container { max-width: 720px; margin: 0 auto; padding: 16px; }
 
-    /* Cabeçalho */
+    /* Cabeçalho com Escudo Oficial */
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1.5px solid #d4af37; background: #0f172a; }
+    .brand-title { font-size: 19px; font-weight: 800; color: #f8fafc; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: #d4af37; font-weight: 700; letter-spacing: 0.6px; }
     .badge { background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
 
     /* Abas */
@@ -83,8 +88,9 @@
 
     .dash-box { background: #131b26; border: 1px solid #1f2a3a; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .dash-title { font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
-    .bar-row { margin-bottom: 8px; }
-    .bar-row-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
     .bar-track { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: #38bdf8; border-radius: 999px; }
 
@@ -109,7 +115,13 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand">⚽ Areia Azul</div>
+      <div class="brand">
+        <img src="./LogoAreiaAzul.jpeg" alt="Areia Azul F.C." class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">Areia Azul F.C.</div>
+          <div class="brand-sub">DESDE 2023</div>
+        </div>
+      </div>
       <div class="badge" id="contador-presentes">0 presentes</div>
     </header>
 
@@ -206,7 +218,6 @@
   </div>
 
   <script>
-    // 👇 COLE AQUI A SUA URL (/exec) DO GOOGLE APPS SCRIPT
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxhoPYlb-7JDmeGEQMIkjKG6BCXrBFyxcwJVNdTiYVdtBjKgkDti_ostZgK6UoE4KPjDg/exec";
     const API_KEY = "AreiaAzul2027_x9K4mP2q";
 
@@ -224,6 +235,7 @@
     }
 
     function formatarMesLabel(ym) {
+      if (!ym || !ym.includes("-")) return ym || "";
       const nomes = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
       const [ano, mes] = ym.split("-");
       return `${nomes[Number(mes) - 1] || mes}/${ano}`;
@@ -252,7 +264,7 @@
       document.getElementById("aba-ranking").style.display = aba === "ranking" ? "block" : "none";
       document.getElementById("aba-financas").style.display = aba === "financas" ? "block" : "none";
 
-      if (aba === "ranking" && dadosRanking.length === 0) carregarRanking();
+      if (aba === "ranking") carregarRanking();
       if (aba === "financas" && !dadosFin) carregarFinanceiro("");
     }
 
@@ -260,7 +272,7 @@
     async function carregarElenco() {
       setStatus("Carregando elenco...");
       try {
-        const res = await fetch(`${WEB_APP_URL}?key=${API_KEY}`);
+        const res = await fetch(`${WEB_APP_URL}?key=${API_KEY}&_t=${Date.now()}`);
         const data = await res.json();
         if (data.erro) return setStatus("Erro: " + data.erro, "erro");
         elenco = data.elenco_completo || [];
@@ -326,7 +338,7 @@
         if (resp.erro) setStatus("Erro: " + resp.erro, "erro");
         else {
           setStatus(`Presença salva (${resp.salvos} jogadores)!`, "ok");
-          dadosFin = null; // força atualizar finanças se abrir depois
+          dadosFin = null;
         }
       } catch (e) {
         setStatus("Erro ao salvar presença.", "erro");
@@ -340,7 +352,7 @@
       const el = document.getElementById("lista-ranking");
       el.innerHTML = "<p style='text-align:center;color:#94a3b8;margin-top:16px;'>Carregando ranking...</p>";
       try {
-        const res = await fetch(`${WEB_APP_URL}?action=ranking&key=${API_KEY}`);
+        const res = await fetch(`${WEB_APP_URL}?action=ranking&key=${API_KEY}&_t=${Date.now()}`);
         const data = await res.json();
         if (data.erro) return el.innerHTML = `<p style='text-align:center;color:#ef4444;'>Erro: ${data.erro}</p>`;
         dadosRanking = data.ranking || [];
@@ -431,7 +443,7 @@
     async function carregarFinanceiro(mes) {
       setStatus("Carregando finanças...", "", "status-fin");
       try {
-        const url = `${WEB_APP_URL}?action=financeiro&key=${API_KEY}${mes ? "&mes=" + mes : ""}`;
+        const url = `${WEB_APP_URL}?action=financeiro&key=${API_KEY}${mes ? "&mes=" + mes : ""}&_t=${Date.now()}`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.erro) return setStatus("Erro: " + data.erro, "erro", "status-fin");
@@ -449,12 +461,10 @@
         `<option value="${m}" ${m === dadosFin.mes_selecionado ? "selected" : ""}>📅 ${formatarMesLabel(m)}</option>`
       ).join("");
 
-      // Saldo Geral
       const sg = document.getElementById("saldo-geral-txt");
       sg.textContent = moeda(dadosFin.geral.saldo);
       sg.style.color = dadosFin.geral.saldo >= 0 ? "#4ade80" : "#f87171";
 
-      // Gráfico de barras mensal (Entradas vs Saídas)
       const maxVal = Math.max(450, ...dadosFin.resumo_mensal.map(r => Math.max(r.entradas, r.saidas)));
       document.getElementById("grafico-mensal").innerHTML = dadosFin.resumo_mensal.map(r => {
         const pct = Math.min(100, Math.round((r.entradas / maxVal) * 100));
@@ -469,7 +479,6 @@
           </div>`;
       }).join("");
 
-      // KPIs do Mês
       const ma = dadosFin.mes_atual;
       document.getElementById("kpi-entradas").textContent = moeda(ma.entradas);
       document.getElementById("kpi-saidas").textContent = moeda(ma.saidas);
